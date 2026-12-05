@@ -5,11 +5,15 @@ Type `$` anywhere to complete skills, subagents, models, and snippets.
 
 ## Install
 
+Requires Node.js and pnpm.
+
 ```sh
-ln -s /path/to/pi-cmp ~/.pi/agent/extensions/pi-cmp
+pnpm install   # install dependencies
+make install   # build + register this repo as a pi package
 ```
 
-Restart pi or run `/reload`.
+Restart pi or run `/reload` to apply. Unregister with `make uninstall`.
+After editing the sources, run `make install` again.
 
 ## Usage
 

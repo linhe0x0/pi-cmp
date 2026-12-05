@@ -4,9 +4,12 @@
 	"private": true,
 	"type": "module",
 	"pi": {
-		"extensions": ["./src/index.ts"]
+		"extensions": [
+			"./dist/index.js"
+		]
 	},
 	"scripts": {
+		"build": "rolldown src/index.ts --file dist/index.js --format esm --platform node --external @earendil-works/pi-coding-agent --external @earendil-works/pi-tui",
 		"test": "vitest --run",
 		"typecheck": "tsc --noEmit"
 	},
@@ -14,6 +17,7 @@
 		"@earendil-works/pi-coding-agent": "^1.7.0",
 		"@earendil-works/pi-tui": "^1.7.0",
 		"@types/node": "^26.0.0",
+		"rolldown": "^1.4.0",
 		"typescript": "^7.0.2",
 		"vitest": "^5.1.2"
 	}
