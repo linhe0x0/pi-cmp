@@ -212,6 +212,19 @@ describe("wrapper applyCompletion", () => {
 		expect(result.cursorCol).toBe("step c".length);
 	});
 
+	it("replaces the opener backtick so completing after a typed ` does not double it", async () => {
+		const current = fakeCurrent(delegated);
+		const state = makeState(root, DEFAULT_CONFIG, {
+			subagents: [{ name: "reviewer", description: "", filePath: "/x" }],
+		});
+		const provider = createCmpProvider(current, () => state);
+		const suggestions = await provider.getSuggestions(["check `$rev"], 0, 11, options());
+		expect(suggestions?.items.map((item) => item.value)).toEqual(["`reviewer`"]);
+		const item = suggestions?.items[0]!;
+		const result = provider.applyCompletion(["check `$rev"], 0, 11, item, suggestions!.prefix);
+		expect(result.lines).toEqual(["check `reviewer`"]);
+	});
+
 	it("delegates shouldTriggerFileCompletion to current", () => {
 		const current = fakeCurrent(delegated);
 		const state = makeState(root, DEFAULT_CONFIG);

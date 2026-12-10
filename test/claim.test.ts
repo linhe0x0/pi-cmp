@@ -24,8 +24,8 @@ describe("extractClaim natural mode", () => {
 		expect(extractClaim("foo$sk", false)).toBeUndefined();
 	});
 
-	it("claims after opening brackets", () => {
-		expect(extractClaim("(`$sk", false)).toEqual({ prefix: "$sk", query: "sk" });
+	it("claims after opening brackets, keeping them in the prefix", () => {
+		expect(extractClaim("(`$sk", false)).toEqual({ prefix: "(`$sk", query: "sk" });
 	});
 
 	it("keeps path-like suffix", () => {

@@ -24,7 +24,7 @@ const SEPARATOR_SOURCE = `(?:\\s|${CJK_PUNCTUATION_SOURCE})`;
 const UNQUOTED_SUFFIX_SOURCE = `(?:(?!${SEPARATOR_SOURCE}).)*`;
 const OPENERS_SOURCE = "[([{<`]*";
 const NATURAL_CLAIM_REGEX = new RegExp(
-	`(?:^|${SEPARATOR_SOURCE})${OPENERS_SOURCE}\\$(${UNQUOTED_SUFFIX_SOURCE})$`,
+	`(?:^|${SEPARATOR_SOURCE})([([{<\`]*)\\$(${UNQUOTED_SUFFIX_SOURCE})$`,
 	"u",
 );
 const FORCE_TOKEN_REGEX = /([^\s]*)$/;
@@ -44,8 +44,9 @@ export function extractClaim(textBeforeCursor: string, force: boolean): Claim | 
 		if (!match) {
 			return undefined;
 		}
-		const query = match[1] ?? "";
-		return { prefix: `$${query}`, query };
+		const openers = match[1] ?? "";
+		const query = match[2] ?? "";
+		return { prefix: `${openers}$${query}`, query };
 	}
 	const token = textBeforeCursor.match(FORCE_TOKEN_REGEX)?.[1] ?? "";
 	// Path-shaped tokens ("."/"/"/"~" prefixed, or ending in "/") belong to pi's built-in
