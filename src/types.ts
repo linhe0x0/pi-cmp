@@ -1,6 +1,6 @@
-export type SourceId = "skills" | "subagents" | "models" | "snippets";
+export type SourceId = "skills" | "subagents" | "models" | "snippets" | "templates";
 
-export const SOURCE_IDS: readonly SourceId[] = ["skills", "subagents", "models", "snippets"];
+export const SOURCE_IDS: readonly SourceId[] = ["skills", "subagents", "models", "snippets", "templates"];
 
 export function isSourceId(value: unknown): value is SourceId {
 	return typeof value === "string" && (SOURCE_IDS as readonly string[]).includes(value);
@@ -12,6 +12,7 @@ export type CompletionItem = {
 	description?: string;
 	source: SourceId;
 	searchText: string;
+	filePath?: string;
 };
 
 export type SearchOptions = {

@@ -1,7 +1,10 @@
 import { readdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import type { SlashCommandInfo } from "@earendil-works/pi-coding-agent";
 import { searchCatalog } from "../rank.ts";
 import type { CompletionItem, SearchOptions, SkillInfo, Source } from "../types.ts";
+
+const SKILL_PREFIX = "skill:";
 
 export type FileReader = (filePath: string) => string;
 
@@ -22,6 +25,17 @@ export function listFiles(dir: string, matches: (fileName: string) => boolean): 
 		}
 	}
 	return found;
+}
+
+export function toSkillInfos(commands: readonly SlashCommandInfo[]): SkillInfo[] {
+	return commands
+		.filter((command) => command.source === "skill")
+		.map((command) => ({
+			name: command.name.slice(SKILL_PREFIX.length),
+			description: command.description ?? "",
+			filePath: command.sourceInfo.path,
+			baseDir: command.sourceInfo.baseDir ?? dirname(command.sourceInfo.path),
+		}));
 }
 
 export function createSkillsSource(getSkills: () => readonly SkillInfo[]): Source {

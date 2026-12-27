@@ -1,5 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { createSkillsSource } from "../src/sources/skills.ts";
+import { createSkillsSource, toSkillInfos } from "../src/sources/skills.ts";
+import type { SlashCommandInfo } from "@earendil-works/pi-coding-agent";
+
+function skillCommand(name: string, path: string, baseDir: string, description?: string): SlashCommandInfo {
+	return {
+		name: `skill:${name}`,
+		...(description !== undefined && { description }),
+		source: "skill",
+		sourceInfo: { path, source: "local", scope: "user", origin: "top-level", baseDir },
+	};
+}
+
+describe("toSkillInfos", () => {
+	it("keeps skill commands and maps name, description, file path, and base dir", () => {
+		const infos = toSkillInfos([
+			skillCommand("deploy", "/x/deploy/SKILL.md", "/x/deploy", "Ship it"),
+			skillCommand("review", "/y/review/SKILL.md", "/y/review"),
+			{ name: "deploy", description: "Extension name", source: "extension", sourceInfo: { path: "/z/deploy.md", source: "local", scope: "user", origin: "top-level" } },
+		]);
+		expect(infos).toEqual([
+			{ name: "deploy", description: "Ship it", filePath: "/x/deploy/SKILL.md", baseDir: "/x/deploy" },
+			{ name: "review", description: "", filePath: "/y/review/SKILL.md", baseDir: "/y/review" },
+		]);
+	});
+
+	it("falls back to the SKILL.md directory when sourceInfo has no baseDir", () => {
+		const commands: SlashCommandInfo[] = [
+			{ name: "skill:solo", source: "skill", sourceInfo: { path: "/s/SKILL.md", source: "local", scope: "user", origin: "top-level" } },
+		];
+		expect(toSkillInfos(commands)).toEqual([
+			{ name: "solo", description: "", filePath: "/s/SKILL.md", baseDir: "/s" },
+		]);
+	});
+});
 
 describe("createSkillsSource", () => {
 	const source = createSkillsSource(() => [

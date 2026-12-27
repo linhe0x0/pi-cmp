@@ -13,6 +13,7 @@ const DEFAULTS = {
 		subagents: { enabled: true, priority: 1 },
 		models: { enabled: true, priority: 1 },
 		snippets: { enabled: true, priority: 2 },
+		templates: { enabled: true, priority: 1 },
 	},
 	maxItemsPerSource: 8,
 	maxTotalItems: 8,

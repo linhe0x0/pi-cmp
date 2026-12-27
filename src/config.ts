@@ -6,6 +6,7 @@ const DEFAULT_SETTINGS: Record<SourceId, SourceSettings> = {
 	subagents: { enabled: true, priority: 1 },
 	models: { enabled: true, priority: 1 },
 	snippets: { enabled: true, priority: 2 },
+	templates: { enabled: true, priority: 1 },
 };
 
 export function normalizeConfig(raw: unknown): CmpConfig {

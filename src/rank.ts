@@ -83,5 +83,6 @@ export async function rankSources(
 			description: scored.description,
 			source: scored.source,
 			searchText: scored.searchText,
+			filePath: scored.filePath,
 		}));
 }

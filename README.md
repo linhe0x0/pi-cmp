@@ -1,7 +1,7 @@
 # pi-cmp
 
 Completion plugin for the [pi coding agent](https://github.com/earendil-works/pi).
-Type `$` anywhere to complete skills, subagents, models, and snippets.
+Type `$` anywhere to complete skills, subagents, models, snippets, and templates.
 
 ## Install
 
@@ -21,6 +21,7 @@ Type `$` at a token start, or press Tab on any token. Results are ranked by
 recent usage.
 
 - **Skills** — `` `$skill:<name>` ``, expanded to the full skill block on submit
+- **Templates** — `template:<name>`, prompt template files expanded in place on accept
 - **Subagents** — `` `agent-name` ``, spawned by pi-subagents
 - **Models** — `` `provider/id` `` from the model registry
 - **Snippets** — multi-line text from your `snippets.json`

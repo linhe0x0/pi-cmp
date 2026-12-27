@@ -5,6 +5,7 @@ import { createModelsSource } from "../src/sources/models.ts";
 import { createSkillsSource } from "../src/sources/skills.ts";
 import { createSubagentsSource } from "../src/sources/subagents.ts";
 import { createSnippetsSource } from "../src/sources/snippets.ts";
+import { createTemplatesSource, type TemplateInfo } from "../src/sources/templates.ts";
 import type { CmpConfig, ModelEntry, SkillInfo, Snippet, SubagentInfo } from "../src/types.ts";
 import type { CmpState } from "../src/wrapper.ts";
 
@@ -17,6 +18,7 @@ export type StateOverrides = {
 	subagents?: SubagentInfo[];
 	models?: ModelEntry[];
 	snippets?: Snippet[];
+	templates?: TemplateInfo[];
 	config?: CmpConfig;
 };
 
@@ -25,6 +27,7 @@ export function makeState(root: string, config?: CmpConfig, overrides: StateOver
 	const subagents = overrides.subagents ?? [];
 	const models = overrides.models ?? [];
 	const snippets = overrides.snippets ?? [];
+	const templates = overrides.templates ?? [];
 	stateCounter++;
 	return {
 		skills,
@@ -33,6 +36,7 @@ export function makeState(root: string, config?: CmpConfig, overrides: StateOver
 			createSubagentsSource(() => subagents),
 			createModelsSource(() => models),
 			createSnippetsSource(() => snippets),
+			createTemplatesSource(() => templates),
 		],
 		config: config ?? DEFAULT_CONFIG,
 		frecency: new FrecencyStore(join(root, `frecency-${stateCounter}.json`)),

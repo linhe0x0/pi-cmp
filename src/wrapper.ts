@@ -1,6 +1,8 @@
 import type { AutocompleteItem, AutocompleteProvider, AutocompleteSuggestions } from "@earendil-works/pi-tui";
 import type { FrecencyStore } from "./frecency.ts";
+import { expandTemplate } from "./prompt-templates.ts";
 import { rankSources } from "./rank.ts";
+import type { FileReader } from "./sources/skills.ts";
 import { isSourceId, type CmpConfig, type SkillInfo, type Source } from "./types.ts";
 
 export type CmpState = {
@@ -67,6 +69,7 @@ export function extractClaim(textBeforeCursor: string, force: boolean): Claim | 
 export function createCmpProvider(
 	current: AutocompleteProvider,
 	getState: () => CmpState | undefined,
+	readFile: FileReader,
 ): AutocompleteProvider {
 	return {
 		triggerCharacters: ["$"],
@@ -95,19 +98,27 @@ export function createCmpProvider(
 			if (options.signal.aborted || ranked.length === 0) {
 				return current.getSuggestions(lines, cursorLine, cursorCol, options);
 			}
-			const items: (AutocompleteItem & { source: string })[] = ranked.map((item) => ({
+			const items: (AutocompleteItem & { source: string; filePath?: string })[] = ranked.map((item) => ({
 				value: item.value,
 				label: item.label,
 				...(item.description !== undefined && { description: item.description }),
 				source: item.source,
+				...(item.filePath !== undefined && { filePath: item.filePath }),
 			}));
 			return { items, prefix: claim.prefix } satisfies AutocompleteSuggestions;
 		},
 		applyCompletion(lines, cursorLine, cursorCol, item, prefix) {
-			if (!isSourceId((item as { source?: unknown }).source)) {
+			const source = (item as { source?: unknown }).source;
+			if (!isSourceId(source)) {
 				return current.applyCompletion(lines, cursorLine, cursorCol, item, prefix);
 			}
 			getState()?.frecency.record(item.value);
+			if (source === "templates") {
+				const expanded = expandTemplate((item as { filePath?: string }).filePath, readFile);
+				if (expanded !== undefined) {
+					return applyCmpCompletion(lines, cursorLine, cursorCol, { value: expanded }, prefix);
+				}
+			}
 			return applyCmpCompletion(lines, cursorLine, cursorCol, item, prefix);
 		},
 		shouldTriggerFileCompletion(nextLines, nextLine, nextCol) {
